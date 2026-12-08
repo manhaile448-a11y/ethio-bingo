@@ -325,13 +325,20 @@
         document.getElementById('ballsCount').innerText = `${ballIndex}/75`;
 
         document.querySelectorAll('.m-cell').forEach(c => c.classList.remove('last-called'));
-        calledNow.forEach((num, idx) => {
+        
+                 calledNow.forEach((num, idx) => {
           const el = document.getElementById('m-' + num);
           if (el) {
             el.classList.add('called');
             if (idx === calledNow.length - 1) el.classList.add('last-called');
           }
+          const pCell = document.querySelector('#playerBoard .p-cell[data-num="' + num + '"]');
+          if (pCell && !pCell.classList.contains('marked')) {
+            pCell.classList.add('marked');
+            checkWin(true);
+          }
         });
+        
 
         const lastNum = calledNow[calledNow.length - 1];
         document.getElementById('bigBall').innerText = `${getLetter(lastNum)}-${lastNum}`;
