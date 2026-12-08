@@ -58,10 +58,13 @@
         <button class="sound-btn" id="soundToggle" onclick="toggleSound()">🔊 ድምጽ: On</button>
     </div>
 
-    <div class="cartela-bar">
-        <label for="cartelaSelect">የካርቴላ ቁጥር ይምረጡ:</label>
-        <select id="cartelaSelect" onchange="selectCartela()"></select>
-    </div>
+    <div style="background:#1e293b; padding:10px; border-radius:10px; margin-bottom:10px; border:1px solid #334155;">
+    <div style="font-size:14px; margin-bottom:6px; color:#f8fafc; font-weight:bold;">ካርቴላ ይምረጡ (#<span id="selectedCartelaNum">1</span>):</div>
+    <div id="cartelaGrid" style="display:grid; grid-template-columns:repeat(10, 1fr); gap:4px; max-height:110px; overflow-y:auto;"></div>
+</div>
+
+        
+        
 
     <div class="caller-box">
         <div class="caller-title">የተጠራ ቁጥር</div>
