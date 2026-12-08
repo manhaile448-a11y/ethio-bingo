@@ -393,7 +393,7 @@
       if (window.isCurrentSpecial50) {
         won = cells.every(c => c.classList.contains('marked'));
       } else {
-        for (let i = 0; i < 5; i++) {)።
+        for (let i = 0; i < 5; i++) {
           if (grid[i].every(Boolean) || grid.map(r => r[i]).every(Boolean)) won = true;
         }
         if ([0,1,2,3,4].every(i => grid[i][i]) || [0,1,2,3,4].every(i => grid[i][4-i])) won = true;
