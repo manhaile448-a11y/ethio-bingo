@@ -382,28 +382,50 @@
 
     // Auto & Manual Win Check
     function checkWin(isAuto = false) {
+    
+    // Auto & Manual Win Check (10 ETB = 1 Line, 50 ETB = Full House)
+    function checkWin(isAuto = false) {
       if (hasWonThisRound && isAuto) return;
       const cells = Array.from(document.querySelectorAll('#playerBoard .p-cell'));
       let grid = [];
       for (let r = 0; r < 5; r++) {
         grid.push(cells.slice(r * 5, r * 5 + 5).map(c => c.classList.contains('marked')));
       }
+
       let won = false;
-      for (let i = 0; i < 5; i++) {
-        if (grid[i].every(Boolean) || grid.map(r => r[i]).every(Boolean)) won = true;
+      if (window.isCurrentSpecial50) {
+        won = cells.every(c => c.classList.contains('marked'));
+      } else {
+        for (let i = 0; i < 5; i++) {
+          if (grid[i].every(Boolean) || grid.map(r => r[i]).every(Boolean)) won = true;
+        }
+        if ([0,1,2,3,4].every(i => grid[i][i]) || [0,1,2,3,4].every(i => grid[i][4-i])) won = true;
       }
-      if ([0,1,2,3,4].every(i => grid[i][i]) || [0,1,2,3,4].every(i => grid[i][4-i])) won = true;
 
       if (won) {
         hasWonThisRound = true;
         playWinSound();
-        document.getElementById('winCartelaNum').innerText = selectedCartela;
+        document.getElementById('winCartelaNum').innerText = selectedCartela + (window.isCurrentSpecial50 ? ' (ሙሉ ዝግ - 50 ብር)' : ' (1 መስመር - 10 ብር)');
         document.getElementById('winModal').style.display = 'flex';
         notifyAdminWin();
       } else if (!isAuto) {
-        alert('ገና አልዘጉም! የተጠሩትን ቁጥሮች ካርቴላዎ ላይ በትክክል ይንኩ።');
+        alert(window.isCurrentSpecial50 ? 'ገና አልዘጉም! ባለ 50 ብር ጨዋታ ሙሉ ካርቴላው (25ቱም ሳጥን) መዘጋት አለበት።' : 'ገና አልዘጉም! ቢያንስ 1 መስመር መዘጋት አለበት።');
       }
     }
+
+    
+   
+ 
+  
+
+   
+    
+     
+      
+  
+       
+    
+        
 
    
           function notifyAdminWin() {
