@@ -323,10 +323,25 @@
       
     document.getElementById('betVal').innerText = currentBet + ' ETB';
       document.getElementById('derashVal').innerText = (isSpecial50 ? 12000 : 2400) + ' ETB';
-      const nowSec = Math.floor(Date.now() / 1000);
+            const nowSec = Math.floor(Date.now() / 1000) + (window.roundTimeOffset || 0);
       const cycleLength = 330;
       const roundId = Math.floor(nowSec / cycleLength);
       const elapsed = nowSec % cycleLength;
+
+      if (window.winPauseUntil && Date.now() < window.winPauseUntil) {
+        const rem = Math.ceil((window.winPauseUntil - Date.now()) / 1000);
+        document.getElementById('winCountdown').innerText = rem;
+        return;
+      } else if (window.winPauseUntil) {
+        window.winPauseUntil = 0;
+        document.getElementById('winModal').style.display = 'none';
+        window.roundTimeOffset = (window.roundTimeOffset || 0) + (cycleLength - elapsed);
+        return syncLiveGame();
+      }
+
+      
+      
+      
 
       if (roundId !== lastRoundId) {
         lastRoundId = roundId;
