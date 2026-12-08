@@ -1,540 +1,196 @@
  <!DOCTYPE html>
 <html lang="am">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ethio Bingo - PlayBingo</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #0f172a; color: #ffffff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 15px; }
-        .header { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 400px; margin-bottom: 12px; }
-        .logo { font-size: 24px; font-weight: bold; color: #f59e0b; display: flex; align-items: center; gap: 6px; }
-        .sound-btn { background: #1e293b; border: 1px solid #334155; color: #fff; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 14px; }
-        
-        /* Cartela Selector */
-        .cartela-bar { width: 100%; max-width: 400px; background: #1e293b; padding: 10px; border-radius: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #334155; }
-        .cartela-bar label { font-size: 14px; color: #cbd5e1; }
-        .cartela-bar select { background: #0f172a; color: #f59e0b; border: 1px solid #f59e0b; padding: 5px 10px; border-radius: 6px; font-weight: bold; font-size: 15px; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ethio GoodBingo</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background: #111827; color: #fff; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    
+    /* Top Header Bar */
+    .top-bar { background: #1f2937; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #374151; }
+    .stats { display: flex; gap: 12px; }
+    .stat-box { text-align: center; }
+    .stat-label { font-size: 10px; color: #9ca3af; font-weight: bold; }
+    .stat-val { font-size: 14px; font-weight: 800; color: #10b981; }
+    .stat-val.gold { color: #f59e0b; }
+    
+    /* Current Ball Circle */
+    .current-ball-wrap { display: flex; align-items: center; gap: 6px; }
+    .recent-balls { display: flex; gap: 4px; }
+    .mini-ball { width: 26px; height: 26px; border-radius: 50%; background: #10b981; color: #fff; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+    .big-ball { width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #ef4444, #991b1b); border: 3px solid #fca5a5; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; box-shadow: 0 0 12px rgba(239, 68, 68, 0.6); }
 
-        /* Called Number Box */
-        .caller-box { width: 100%; max-width: 400px; background: #1e293b; border: 2px solid #d97706; border-radius: 12px; padding: 12px; text-align: center; margin-bottom: 15px; }
-        .caller-title { font-size: 13px; color: #94a3b8; margin-bottom: 4px; }
-        .current-num { font-size: 42px; font-weight: 800; color: #22c55e; margin: 4px 0; text-shadow: 0 0 10px rgba(34, 197, 94, 0.3); }
-        .count-text { font-size: 12px; color: #cbd5e1; margin-bottom: 8px; }
-        .history-list { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; max-height: 55px; overflow-y: auto; padding-top: 6px; border-top: 1px solid #334155; }
-        .hist-badge { background: #334155; color: #f8fafc; font-size: 11px; padding: 3px 7px; border-radius: 5px; font-weight: bold; }
-        .hist-badge:first-child { background: #22c55e; color: #0f172a; }
+    /* Main Split Screen */
+    .main-area { display: flex; flex: 1; overflow: hidden; }
+    
+    /* Left 1-75 Master Board */
+    .left-panel { width: 38%; background: #1f2937; padding: 6px; display: flex; flex-direction: column; border-right: 1px solid #374151; }
+    .bingo-headers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin-bottom: 4px; }
+    .b-col-head { text-align: center; font-weight: 900; font-size: 12px; padding: 3px 0; border-radius: 3px; color: #fff; }
+    .h-b { background: #2563eb; } .h-i { background: #dc2626; } .h-n { background: #d97706; } .h-g { background: #059669; } .h-o { background: #7c3aed; }
+    
+    .master-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; flex: 1; }
+    .m-cell { background: #f3f4f6; color: #111827; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; border-radius: 2px; }
+    .m-cell.called { background: #f59e0b; color: #111827; }
+    .m-cell.last-called { background: #10b981; color: #fff; animation: pulse 1s infinite; }
 
-        /* Bingo Board */
-        .board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; max-width: 400px; margin-bottom: 15px; }
-        .b-head { background: #f59e0b; color: #0f172a; font-weight: 900; font-size: 20px; padding: 10px 0; text-align: center; border-radius: 8px; }
-        .cell { background: #1e293b; border: 1px solid #334155; color: #f8fafc; font-size: 19px; font-weight: bold; padding: 14px 0; text-align: center; border-radius: 8px; cursor: pointer; transition: 0.15s; user-select: none; }
-        .cell.marked { background: #22c55e; color: #0f172a; border-color: #16a34a; transform: scale(0.96); }
-        .cell.free { background: #7c3aed; color: #ffffff; border-color: #6d28d9; font-size: 14px; }
+    /* Right Play / Buy Area */
+    .right-panel { width: 62%; background: #e5e7eb; color: #111827; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto; }
+    
+    /* Buying Phase View */
+    .buy-section { display: flex; flex-direction: column; height: 100%; }
+    .phase-banner { background: #1f2937; color: #f59e0b; padding: 6px; border-radius: 6px; text-align: center; font-size: 12px; font-weight: bold; margin-bottom: 6px; }
+    .cartela-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; overflow-y: auto; flex: 1; padding: 2px; }
+    .c-btn { background: #fff; border: 1px solid #9ca3af; color: #111827; padding: 8px 0; border-radius: 4px; font-weight: bold; font-size: 12px; cursor: pointer; }
+    .c-btn.selected { background: #10b981; color: #fff; border-color: #059669; }
 
-        /* Controls */
-        .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 400px; margin-bottom: 12px; }
-        .btn { border: none; padding: 12px 6px; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; color: #0f172a; transition: 0.2s; }
-        .btn-call { background: #f59e0b; }
-        .btn-auto { background: #22c55e; }
-        .btn-auto.off { background: #475569; color: #fff; }
-        .btn-new { background: #38bdf8; }
-        .btn-pay { width: 100%; max-width: 400px; background: #10b981; color: #0f172a; padding: 13px; border: none; border-radius: 8px; font-weight: bold; font-size: 15px; cursor: pointer; }
+    /* Playing Phase View (Player 5x5 Card) */
+    .play-section { display: none; flex-direction: column; align-items: center; justify-content: center; height: 100%; }
+    .card-title { font-size: 13px; font-weight: 800; margin-bottom: 6px; color: #1f2937; }
+    .player-board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; width: 100%; max-width: 240px; background: #1f2937; padding: 6px; border-radius: 8px; }
+    .p-head { text-align: center; font-weight: 900; font-size: 13px; color: #f59e0b; padding: 4px 0; }
+    .p-cell { background: #fff; color: #111827; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; border-radius: 4px; cursor: pointer; }
+    .p-cell.marked { background: #10b981; color: #fff; }
+    .p-cell.free { background: #7c3aed; color: #fff; font-size: 11px; }
 
-        /* Modal / Popup */
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; z-index: 100; padding: 20px; }
-        .modal-content { background: #1e293b; border: 2px solid #f59e0b; padding: 22px; border-radius: 15px; text-align: center; max-width: 360px; width: 100%; }
-        .modal-content h2 { color: #22c55e; font-size: 24px; margin-bottom: 10px; }
-        .modal-content p { color: #cbd5e1; margin-bottom: 12px; font-size: 14px; line-height: 1.5; }
-        .telebirr-box { background: #0f172a; border: 1px dashed #22c55e; padding: 10px; border-radius: 8px; margin-bottom: 12px; color: #22c55e; font-weight: bold; font-size: 15px; }
-        .modal-content input { width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; margin-bottom: 10px; font-size: 14px; }
-    </style>
+    /* Bottom Action Buttons */
+    .action-btns { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+    .btn { border: none; padding: 10px; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer; width: 100%; }
+    .btn-pay { background: #059669; color: #fff; }
+    .btn-bingo { background: #dc2626; color: #fff; font-size: 15px; display: none; }
+
+    /* Modals */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-box { background: #1f2937; color: #fff; padding: 18px; border-radius: 10px; width: 100%; max-width: 320px; text-align: center; }
+    .modal-box input { width: 100%; padding: 10px; margin: 8px 0; border-radius: 6px; border: 1px solid #4b5563; background: #111827; color: #fff; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  </style>
 </head>
 <body>
 
-    <div class="header">
-        <div class="logo">🎉 PlayBingo</div>
-        <button class="sound-btn" id="soundToggle" onclick="toggleSound()">🔊 ድምጽ: On</button>
+  <!-- Top Header -->
+  <div class="top-bar">
+    <div class="stats">
+      <div class="stat-box"><div class="stat-label">DERASH</div><div class="stat-val" id="derashVal">2400 ETB</div></div>
+      <div class="stat-box"><div class="stat-label">BALLS</div><div class="stat-val gold" id="ballsCount">0/75</div></div>
+      <div class="stat-box"><div class="stat-label">PLAYERS</div><div class="stat-val" id="playersCount">300</div></div>
+    </div>
+    <div class="current-ball-wrap">
+      <div class="recent-balls" id="recentBalls"></div>
+      <div class="big-ball" id="bigBall">--</div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-area">
+    <!-- Left 1-75 Master Grid -->
+    <div class="left-panel">
+      <div class="bingo-headers">
+        <div class="b-col-head h-b">B</div>
+        <div class="b-col-head h-i">I</div>
+        <div class="b-col-head h-n">N</div>
+        <div class="b-col-head h-g">G</div>
+        <div class="b-col-head h-o">O</div>
+      </div>
+      <div class="master-grid" id="masterGrid"></div>
     </div>
 
-    <div style="background:#1e293b; padding:10px; border-radius:10px; margin-bottom:10px; border:1px solid #334155;">
-    <div style="font-size:14px; margin-bottom:6px; color:#f8fafc; font-weight:bold;">ካርቴላ ይምረጡ (#<span id="selectedCartelaNum">1</span>):</div>
-    <div id="cartelaGrid" style="display:grid; grid-template-columns:repeat(10, 1fr); gap:4px; max-height:110px; overflow-y:auto;"></div>
-</div>
+    <!-- Right Panel -->
+    <div class="right-panel">
+      <!-- Phase 1: Select Cartela (1-300) -->
+      <div class="buy-section" id="buySection">
+        <div class="phase-banner" id="timerBanner">ካርቴላ ይምረጡ (1 - 300)</div>
+        <div class="cartela-grid" id="cartelaGrid"></div>
+      </div>
 
-        
-        
+      <!-- Phase 2: Active 5x5 Player Card -->
+      <div class="play-section" id="playSection">
+        <div class="card-title" id="activeCardTitle">ካርቴላ #1</div>
+        <div class="player-board" id="playerBoard"></div>
+      </div>
 
-    <div class="caller-box">
-        <div class="caller-title">የተጠራ ቁጥር</div>
-        <div class="current-num" id="currentNum">--</div>
-        <div class="count-text" id="countText">የተጠሩ ቁጥሮች (0/75)</div>
-        <div class="history-list" id="historyList"></div>
+      <!-- Buttons -->
+      <div class="action-btns">
+        <button class="btn btn-bingo" id="bingoBtn" onclick="checkWin()">🎉 BINGO! (አሸንፌያለሁ)</button>
+        <button class="btn btn-pay" onclick="openPayModal()">💳 በቴሌብር ክፍያ አረጋግጥ (ካርቴላ #<span id="selNumText">1</span>)</button>
+      </div>
     </div>
+  </div>
 
-    <div class="board" id="board"></div>
-
-    <div class="controls">
-        <button class="btn btn-call" onclick="callNextNumber()">ቁጥር ጥራ</button>
-        <button class="btn btn-auto off" id="autoBtn" onclick="toggleAuto()">Auto Call<br>Off</button>
-        <button class="btn btn-new" onclick="resetGame()">አዲስ ጨዋታ</button>
+  <!-- Telebirr Payment Modal -->
+  <div class="modal" id="payModal">
+    <div class="modal-box">
+      <h3 style="color:#10b981; margin-bottom:8px;">የቴሌብር ክፍያ ማረጋገጫ</h3>
+      <p style="font-size:12px; color:#d1d5db;">የመረጡት ካርቴላ: <b id="modalCartela">1</b></p>
+      <input type="tel" id="playerPhone" placeholder="ስልክ ቁጥር (09...)">
+      <input type="text" id="txRef" placeholder="Transaction ID (የክፍያ ቁጥር)">
+      <button class="btn btn-pay" id="sendPayBtn" onclick="sendPayment()">ክፍያ ላክ</button>
+      <button class="btn" style="background:#4b5563; color:#fff; margin-top:6px;" onclick="closePayModal()">ዝጋ</button>
     </div>
+  </div>
 
-    <button class="btn-pay" onclick="openPayModal()">💳 በቴሌብር ክፍያ አረጋግጥ</button>
-
-    <!-- Winner Popup -->
-    <div class="modal" id="winModal">
-        <div class="modal-content">
-            <h2>🎉 BINGO! 🎉</h2>
-            <p id="winMsg">እንኳን ደስ አለዎት! አሸንፈዋል!</p>
-            <button class="btn btn-call" style="width:100%" onclick="closeWinModal()">እሺ (OK)</button>
-        </div>
+  <!-- Win Modal -->
+  <div class="modal" id="winModal">
+    <div class="modal-box">
+      <h2 style="color:#f59e0b;">🏆 እንኳን ደስ አለዎት!</h2>
+      <p style="margin:10px 0;">በካርቴላ #<span id="winCartelaNum">1</span> አሸንፈዋል!</p>
+      <button class="btn btn-pay" onclick="document.getElementById('winModal').style.display='none'">እሺ</button>
     </div>
+  </div>
 
-    <!-- Telebirr Payment Modal -->
-    <div class="modal" id="payModal">
-        <div class="modal-content">
-            <h2 style="color:#f59e0b; font-size:21px;">የቴሌብር ክፍያ ማረጋገጫ</h2>
-            <p>መጀመሪያ ወደዚህ የቴሌብር ቁጥር ክፍያውን ይላኩ፦</p>
-            <div class="telebirr-box">
-                📱 ቴሌብር: <span id="adminTelebirr">0945846329(ሀይለእየሱስ)</span>
-            </div>
-            <input type="tel" id="playerPhone" placeholder="የከፈሉበት ስልክ ቁጥር (09...)">
-            <input type="text" id="txRef" placeholder="የቴሌብር ትራንዛክሽን ቁጥር (ለምሳሌ: BHG4592KLM)">
-            <button class="btn btn-auto" id="sendPayBtn" style="width:100%; margin-bottom:8px;" onclick="submitPayment()">ለማጽደቅ ላክ</button>
-            <button class="btn btn-auto off" style="width:100%;" onclick="closePayModal()">ዝጋ</button>
-        </div>
-    </div>
+  <script>
+    // 1. የእርስዎን አዲስ የቴሌግራም መረጃ እዚህ ያስገቡ
+    const BOT_TOKEN = "YOUR_NEW_BOT_TOKEN_HERE";
+    const ADMIN_CHAT_ID = "8367755342";
 
-    <script>
-        // ==========================================
-        // 1. እዚህ ጋር የእርስዎን መረጃዎች ያስገቡ
-        // === ('div');
+    const tg = window.Telegram ? window.Telegram.WebApp : null;
+    if (tg) tg.expand();
 
-        const BOT_TOKEN = "9256786879:AAHXK7DnCzIbVsLcR-u7asYPk2PuvXtMPgE";
-        const ADMIN_CHAT_ID = "8367755342";
-        // ==========================================
+    let selectedCartela = 1;
+    let calledSet = new Set();
+    let lastRoundId = -1;
+    let currentSequence = [];
 
-        const tg = window.Telegram ? window.Telegram.WebApp : null;
-        if (tg) tg.expand();
-
-        let calledNumbers = [];
-        let allNumbers = [];
-        let autoInterval = null;
-        let soundOn = true;
-        let hasWon = false;
-
-        // Populate Cartela 1-100
-        let currentCartela = 1;
-const gridEl = document.getElementById('cartelaGrid');
-for (let i = 1; i <= 100; i++) {
-    let btn = document.createElement('button');
-    btn.innerText = i;
-    btn.style.cssText = 'padding:6px 0; border:none; border-radius:4px; background:#0f172a; color:white; font-weight:bold; font-size:12px;';
-    if (i === 1) btn.style.background = '#f59e0b';
-    btn.onclick = () => {
-        currentCartela = i;
-        document.getElementById('selectedCartelaNum').innerText = i;
-        Array.from(gridEl.children).forEach(b => b.style.background = '#0f172a');
-        btn.style.background = '#f59e0b';
-        resetGame();
-    };
-    gridEl.appendChild(btn);
-}
-
-
-         
-            
-            
-           
-        
-
-        function toggleSound() {
-            soundOn = !soundOn;
-            document.getElementById('soundToggle').innerText = soundOn ? '🔊 ድምጽ: On' : '🔇 ድምጽ: Off';
-        }
-
-        function playBeep(freq = 600, duration = 0.12) {
-            if (!soundOn) return;
-            try {
-                const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.frequency.value = freq;
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start();
-                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
-                osc.stop(ctx.currentTime + duration);
-            } catch (e) {}
-        }
-
-        function speakNumber(text) {
-            if (!soundOn) return;
-            playBeep(700, 0.12);
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-                const utterance = new SpeechSynthesisUtterance(text.replace('-', ' '));
-                utterance.lang = 'en-US';
-                utterance.rate = 0.95;
-                window.speechSynthesis.speak(utterance);
-            }
-        }
-
-        function getLetter(num) {
-            if (num <= 15) return 'B';
-            if (num <= 30) return 'I';
-            if (num <= 45) return 'N';
-            if (num <= 60) return 'G';
-            return 'O';
-        }
-
-        function seededRandom(seed) {
-            let x = Math.sin(seed++) * 10000;
-            return x - Math.floor(x);
-        }
-
-        function generateBoard(cartelaId) {
-            const board = document.getElementById('board');
-            board.innerHTML = '';
-            const letters = ['B', 'I', 'N', 'G', 'O'];
-            letters.forEach(l => {
-                const div = document.createElement('div');
-                div.className = 'b-head';
-                div.innerText = l;
-                board.appendChild(div);
-            });
-
-            const ranges = [[1,15], [16,30], [31,45], [46,60], [61,75]];
-           let seed = (parseInt(cartelaId) || 1) * 17;
-            let cols = ranges.map(([min, max]) => {
-                let nums = [];
-                while (nums.length < 5) {
-                    seed++;
-                    let r = Math.floor(seededRandom(seed) * (max - min + 1)) + min;
-                    if (!nums.includes(r)) nums.push(r);
-                }
-                return nums;
-            });
-
-            for (let row = 0; row < 5; row++) {
-                for (let col = 0; col < 5; col++) {
-                    const cell = document.createElement('div');
-                    cell.className = 'cell';
-                    cell.dataset.row = row;
-                    cell.dataset.col = col;
-
-                    if (row === 2 && col === 2) {
-                        cell.innerText = 'FREE';
-                        cell.classList.add('free', 'marked');
-                    } else {
-                        const num = cols[col][row];
-                        cell.innerText = num;
-                        cell.dataset.num = num;
-                        cell.onclick = () => toggleCell(cell, num);
-                    }
-                    board.appendChild(cell);
-                }
-            }
-        }
-
-        function toggleCell(cell, num) {
-            if (cell.classList.contains('free')) return;
-            if (!calledNumbers.includes(num)) {
-                playBeep(300, 0.1);
-                return;
-            }
-            cell.classList.toggle('marked');
-            playBeep(800, 0.08);
-            checkWin();
-        }
-
-        function callNextNumber() {
-            if (allNumbers.length === 0) {
-                stopAuto();
-                return;
-            }
-            const idx = Math.floor(Math.random() * allNumbers.length);
-            const num = allNumbers.splice(idx, 1)[0];
-            calledNumbers.unshift(num);
-
-            const label = `${getLetter(num)}-${num}`;
-            document.getElementById('currentNum').innerText = label;
-            document.getElementById('countText').innerText = `የተጠሩ ቁጥሮች (${calledNumbers.length}/75)`;
-
-            const hist = document.getElementById('historyList');
-            const badge = document.createElement('span');
-            badge.className = 'hist-badge';
-            badge.innerText = label;
-            hist.prepend(badge);
-
-            speakNumber(label);
-        }
-
-        function toggleAuto() {
-            const btn = document.getElementById('autoBtn');
-            if (autoInterval) {
-                stopAuto();
-            } else {
-                btn.classList.remove('off');
-                btn.innerHTML = 'Auto Call<br>On';
-                callNextNumber();
-                autoInterval = setInterval(callNextNumber, 3500);
-            }
-        }
-
-        function stopAuto() {
-            clearInterval(autoInterval);
-            autoInterval = null;
-            const btn = document.getElementById('autoBtn');
-            btn.classList.add('off');
-            btn.innerHTML = 'Auto Call<br>Off';
-        }
-
-        function checkWin() {
-            if (hasWon) return;
-            const cells = document.querySelectorAll('.cell');
-            let grid = Array.from({ length: 5 }, () => Array(5).fill(false));
-
-            cells.forEach(c => {
-                const r = parseInt(c.dataset.row);
-                const col = parseInt(c.dataset.col);
-                if (c.classList.contains('marked')) grid[r][col] = true;
-            });
-
-            let won = false;
-            for (let i = 0; i < 5; i++) {
-                if (grid[i].every(Boolean)) won = true;
-                if ([0,1,2,3,4].every(r => grid[r][i])) won = true;
-            }
-            if ([0,1,2,3,4].every(i => grid[i][i])) won = true;
-            if ([0,1,2,3,4].every(i => grid[i][4 - i])) won = true;
-
-            if (won) {
-                hasWon = true;
-                stopAuto();
-                playBeep(1000, 0.4);
-                document.getElementById('winModal').style.display = 'flex';
-            }
-        }
-
-        function closeWinModal() {
-            document.getElementById('winModal').style.display = 'none';
-        }
-
-        function selectCartela() {
-            resetGame();
-        }
-
-        function resetGame() {
-            stopAuto();
-            hasWon = false;
-            calledNumbers = [];
-            allNumbers = Array.from({ length: 75 }, (_, i) => i + 1);
-            document.getElementById('currentNum').innerText = '--';
-            document.getElementById('countText').innerText = 'የተጠሩ ቁጥሮች (0/75)';
-            document.getElementById('historyList').innerHTML = '';
-               generateBoard(currentCartela);
-
-        }
-
-        // Payment Functions
-        function openPayModal() {
-            document.getElementById('payModal').style.display = 'flex';
-        }
-
-        function closePayModal() {
-            document.getElementById('payModal').style.display = 'none';
-        }
-
-         async function sendPayment() {
-    const phone = document.getElementById('playerPhone').value;
-const ref = document.getElementById('txRef').value;
-    
-    const cartela = document.getElementById('cartelaSelect').value;
-    const btn = document.getElementById('sendPayBtn');
-
-    if (!phone || !ref) {
-        alert('እባክዎ ስልክ ቁጥር እና የትራንዛክሽን ቁጥር (Transaction ID) ያስገቡ!');
-        return;
+    // Deterministic Random Generator (All 300 players get the exact same numbers at the same time)
+    function seededRandom(seed) {
+      let x = Math.sin(seed++) * 10000;
+      return x - Math.floor(x);
     }
 
-    btn.disabled = true;
-    btn.innerText = 'እየተላከ ነው...';
-
-    const user = tg?.initDataUnsafe?.user;
-    const userName = user ? `${user.first_name || ''} (@${user.username || 'NoUsername'})` : 'Unknown Player';
-
-    const msg = `🔔 አዲስ የቴሌብር ክፍያ ጥያቄ!\n\n` +
-                `👤 ተጫዋች: ${userName}\n` +
-                `🎫 ካርቴላ: #${cartela}\n` +
-                `📱 ስልክ ቁጥር: ${phone}\n` +
-                `🧾 Transaction ID: ${ref}`;
-
-    try {
-        const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                chat_id: ADMIN_CHAT_ID,
-                text: msg
-            })
-        });
-
-        if (res.ok) {
-            alert('✅ የክፍያ መረጃዎ በተሳካ ሁኔታ ተልኳል! አድሚኑ ሲያጸድቀው ይገባል።');
-            closePayModal();
-        } else {
-            alert('❌ መላክ አልተቻለም! እባክዎ ቦቱን /start ማለትዎን ያረጋግጡ።');
-        }
-    } catch (err) {
-        alert('❌ የኔትወርክ ችግር አጋጥሟል! እባክዎ ኢንተርኔትዎን ያረጋግጡ።');
-    } finally {
-        btn.disabled = false;
-        btn.innerText = 'ለማጽደቅ ላክ';
+    function getLetter(n) {
+      if (n <= 15) return 'B';
+      if (n <= 30) return 'I';
+      if (n <= 45) return 'N';
+      if (n <= 60) return 'G';
+      return 'O';
     }
-}
 
-        // Initialize Game
-        resetGame();
-    </script>
-</body>
-</html>
-
-
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-     
+    // Build Left 1-75 Master Grid (Column-major order like GoodBingo)
+    function initMasterGrid() {
+      const grid = document.getElementById('masterGrid');
+      grid.innerHTML = '';
+      for (let row = 1; row <= 15; row++) {
+        for (let col = 0; col < 5; col++) {
+          const num = col * 15 + row;
+          const cell = document.createElement('div');
+          cell.className = 'm-cell';
+          cell.id = 'm-' + num;
+          cell.innerText = num;
+          grid.appendChild(cell);
+        }
+      }
+    }
+
+    // Build 1-300 Cartela Selector
+    function initCartelas() {
+      const grid = document.getElementById('cartelaGrid');
+      grid.innerHTML = '';
+      for (let i = 1; i <= 300; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'c-btn' + (i === 1 ? ' selected' : '');
+        btn.innerText = i;
+        btn.onclick = () => {
+          selectedCartela = i;
