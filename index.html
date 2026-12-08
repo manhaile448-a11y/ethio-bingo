@@ -207,7 +207,7 @@ for (let i = 1; i <= 100; i++) {
             });
 
             const ranges = [[1,15], [16,30], [31,45], [46,60], [61,75]];
-            let seed = parseInt(cartelaId) * 17;
+           let seed = (parseInt(cartelaId) || 1) * 17;
             let cols = ranges.map(([min, max]) => {
                 let nums = [];
                 while (nums.length < 5) {
