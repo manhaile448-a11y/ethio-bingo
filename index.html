@@ -415,8 +415,12 @@
       alert("የቴሌብር ቁጥር ተገልብጧል: " + ADMIN_TELEBIRR);
     }
 
-    function openPayModal() {
-      document.getElementById("modalCartela").innerText = selectedCartela;
+   
+        let selectedBetAmount = 10;
+
+    function openPayModal(amount = 10) {
+      selectedBetAmount = amount;
+      document.getElementById("modalCartela").innerText = selectedCartela + (amount === 50 ? " (🔥 ባለ 50 ብር ልዩ ጨዋታ)" : " (10 ብር)");
       document.getElementById("payModal").style.display = "flex";
     }
     function closePayModal() {
@@ -431,8 +435,9 @@
       btn.disabled = true;
       btn.innerText = "እየተላከ ነው...";
       const user = tg?.initDataUnsafe?.user;
-      const name = user ? (user.first_name || 'ተጫዋች') : 'ተጫዋች';
-      const msg = "🔔 አዲስ የGoodBingo ክፍያ!\n👤 ተጫዋች: " + name + "\n🎫 ካርቴላ: #" + selectedCartela + "\n📱 ስልክ: " + phone + "\n🧾 TxID: " + ref;
+      const name = user ? (user.first_name || "ተጫዋች") : "ተጫዋች";
+      const typeTag = selectedBetAmount === 50 ? "🔥 SPECIAL 50 ETB (ቅድመ-ምዝገባ!)" : "💵 መደበኛ 10 ETB";
+      const msg = typeTag + "\n👤 ተጫዋች: " + name + "\n🎫 ካርቴላ: #" + selectedCartela + "\n📱 ስልክ: " + phone + "\n🧾 TxID: " + ref;
 
       try {
         await fetch("https://api." + "telegram.org/bot" + BOT_TOKEN + "/sendMessage", {
@@ -440,7 +445,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ chat_id: ADMIN_CHAT_ID, text: msg })
         });
-        alert("የክፍያ መረጃዎ ለአድሚን ተልኳል!");
+        alert(selectedBetAmount === 50 ? "የባለ 50 ብር ልዩ ካርቴላዎ ተመዝግቧል!" : "የክፍያ መረጃዎ ለአድሚን ተልኳል!");
         closePayModal();
       } catch (e) {
         alert("ስህተት ተፈጥሯል፣ እንደገና ይሞክሩ።");
@@ -448,6 +453,27 @@
       btn.disabled = false;
       btn.innerText = "ክፍያውን አረጋግጥ";
     }
+
+    
+   
+  
+    
+ 
+     
+
+      
+     
+     
+
+         
+          
+      
+       
+      
+       
+    
+     
+    
 
     initMasterGrid();
     initCartelas();
