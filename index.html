@@ -193,3 +193,286 @@
         btn.innerText = i;
         btn.onclick = () => {
           selectedCartela = i;
+
+
+
+          document.getElementById('selNumText').innerText = i;
+          document.querySelectorAll('.c-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          buildPlayerCard(i);
+        };
+        grid.appendChild(btn);
+      }
+    }
+
+    function buildPlayerCard(cartelaId) {
+      document.getElementById('activeCardTitle').innerText = `የእርስዎ ካርቴላ #${cartelaId}`;
+      const board = document.getElementById('playerBoard');
+      board.innerHTML = '';
+      ['B','I','N','G','O'].forEach(l => {
+        const h = document.createElement('div');
+        h.className = 'p-head';
+        h.innerText = l;
+        board.appendChild(h);
+      });
+
+      const ranges = [[1,15], [16,30], [31,45], [46,60], [61,75]];
+      let seed = cartelaId * 7919;
+      let cols = ranges.map(([min, max]) => {
+        let nums = [];
+        while (nums.length < 5) {
+          seed++;
+          let r = Math.floor(seededRandom(seed) * (max - min + 1)) + min;
+          if (!nums.includes(r)) nums.push(r);
+        }
+        return nums;
+      });
+
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'p-cell';
+          if (r === 2 && c === 2) {
+            cell.innerText = 'FREE';
+            cell.classList.add('free', 'marked');
+          } else {
+            const val = cols[c][r];
+            cell.innerText = val;
+            cell.dataset.num = val;
+            cell.onclick = () => {
+              if (calledSet.has(val)) cell.classList.toggle('marked');
+            };
+          }
+          board.appendChild(cell);
+        }
+      }
+    }
+
+    function getRoundSequence(roundId) {
+      let nums = Array.from({length: 75}, (_, i) => i + 1);
+      let seed = roundId * 104729;
+      for (let i = nums.length - 1; i > 0; i--) {
+        seed++;
+        const j = Math.floor(seededRandom(seed) * (i + 1));
+        [nums[i], nums[j]] = [nums[j], nums[i]];
+      }
+      return nums;
+    }
+
+    function syncLiveGame() {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const cycleLength = 330;
+      const roundId = Math.floor(nowSec / cycleLength);
+      const elapsed = nowSec % cycleLength;
+
+      if (roundId !== lastRoundId) {
+        lastRoundId = roundId;
+        currentSequence = getRoundSequence(roundId);
+        calledSet.clear();
+        document.querySelectorAll('.m-cell').forEach(c => c.className = 'm-cell');
+        buildPlayerCard(selectedCartela);
+      }
+
+      if (elapsed < 30) {
+        const left = 30 - elapsed;
+        document.getElementById('buySection').style.display = 'flex';
+        document.getElementById('playSection').style.display = 'none';
+        document.getElementById('bingoBtn').style.display = 'none';
+        document.getElementById('timerBanner').innerText = `⏳ ጨዋታው ሊጀምር ${left} ሰከንድ ቀረው - ካርቴላ ይምረጡ`;
+        document.getElementById('bigBall').innerText = left + 's';
+        document.getElementById('ballsCount').innerText = '0/75';
+        document.getElementById('recentBalls').innerHTML = '';
+      } else {
+        document.getElementById('buySection').style.display = 'none';
+        document.getElementById('playSection').style.display = 'flex';
+        document.getElementById('bingoBtn').style.display = 'block';
+
+        const playElapsed = elapsed - 30;
+        const ballIndex = Math.min(75, Math.floor(playElapsed / 4) + 1);
+        const calledNow = currentSequence.slice(0, ballIndex);
+
+        calledSet = new Set(calledNow);
+        document.getElementById('ballsCount').innerText = `${ballIndex}/75`;
+
+        document.querySelectorAll('.m-cell').forEach(c => c.classList.remove('last-called'));
+        calledNow.forEach((num, idx) => {
+          const el = document.getElementById('m-' + num);
+          if (el) {
+            el.classList.add('called');
+            if (idx === calledNow.length - 1) el.classList.add('last-called');
+          }
+        });
+
+        const lastNum = calledNow[calledNow.length - 1];
+        document.getElementById('bigBall').innerText = `${getLetter(lastNum)}-${lastNum}`;
+        
+        const recent = calledNow.slice(-4, -1).reverse();
+        document.getElementById('recentBalls').innerHTML = recent
+          .map(n => `<div class="mini-ball">${getLetter(n)}${n}</div>`).join('');
+      }
+    }
+
+    function checkWin() {
+      const cells = Array.from(document.querySelectorAll('#playerBoard .p-cell'));
+      let grid = [];
+      for (let r = 0; r < 5; r++) {
+        grid.push(cells.slice(r * 5, r * 5 + 5).map(c => c.classList.contains('marked')));
+      }
+      let won = false;
+      for (let i = 0; i < 5; i++) {
+        if (grid[i].every(Boolean) || grid.map(r => r[i]).every(Boolean)) won = true;
+      }
+      if ([0,1,2,3,4].every(i => grid[i][i]) || [0,1,2,3,4].every(i => grid[i][4-i])) won = true;
+
+      if (won) {
+        document.getElementById('winCartelaNum').innerText = selectedCartela;
+        document.getElementById('winModal').style.display = 'flex';
+      } else {
+        alert('ገና አልዘጉም! የተጠሩትን ቁጥሮች ካርቴላዎ ላይ በትክክል ይንኩ።');
+      }
+    }
+
+    function openPayModal() {
+      document.getElementById('modalCartela').innerText = selectedCartela;
+      document.getElementById('payModal').style.display = 'flex';
+    }
+    function closePayModal() {
+      document.getElementById('payModal').style.display = 'none';
+    }
+    async function sendPayment() {
+      const phone = document.getElementById('playerPhone').value;
+      const ref = document.getElementById('txRef').value;
+      const btn = document.getElementById('sendPayBtn');
+      if (!phone || !ref) return alert('ስልክ ቁጥር እና Transaction ID ያስገቡ!');
+
+      btn.disabled = true;
+      btn.innerText = 'እየተላከ ነው...';
+      const user = tg?.initDataUnsafe?.user;
+      const name = user ? `${user.first_name || ''} (@${user.username || 'N/A'})` : 'ተጫዋች';
+      const msg = `🔔 አዲስ የGoodBingo ክፍያ!\n👤 ተጫዋች: ${name}\n🎫 ካርቴላ: #${selectedCartela}\n📱 ስልክ: ${phone}\n🧾 TxID: ${ref}`;
+
+      try {
+        await fetch('https://telegram.org' + BOT_TOKEN + '/sendMessage', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: ADMIN_CHAT_ID, text: msg })
+        });
+        alert('የክፍያ መረጃዎ ለአድሚን ተልኳል!');
+        closePayModal();
+      } catch (e) {
+        alert('ስህተት ተፈጥሯል፣ እንደገና ይሞክሩ።');
+      }
+      btn.disabled = false;
+      btn.innerText = 'ክፍያ ላክ';
+    }
+
+    initMasterGrid();
+    initCartelas();
+    buildPlayerCard(1);
+    syncLiveGame();
+    setInterval(syncLiveGame, 1000);
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+         
+         
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+         
