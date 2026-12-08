@@ -21,6 +21,10 @@
     .recent-balls { display: flex; gap: 4px; }
     .mini-ball { width: 26px; height: 26px; border-radius: 50%; background: #10b981; color: #fff; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
     .big-ball { width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #ef4444, #991b1b); border: 3px solid #fca5a5; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; box-shadow: 0 0 12px rgba(239, 68, 68, 0.6); }
+    /* Advert Ticker Bar */
+    .advert-bar { background: linear-gradient(90deg, #b45309, #d97706, #b45309); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 0; overflow: hidden; white-space: nowrap; border-bottom: 1px solid #f59e0b; }
+    .advert-text { display: inline-block; padding-left: 100%; animation: marquee 16s linear infinite; }
+    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
 
     /* Main Split Screen */    .main-area { display: flex; flex: 1; overflow: hidden; }
    
