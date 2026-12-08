@@ -236,7 +236,9 @@
         btn.innerText = i;
         btn.onclick = () => {
           selectedCartela = i;
-          document.getElementById('selNumText')document.getElementById('selNum50').innerText = i;
+                    document.getElementById('selNumText').innerText = i;
+          document.getElementById('selNum50').innerText = i;
+
           document.querySelectorAll('.c-btn').forEach(b => b.classList.remove('selected'));
           btn.classList.add('selected');
           buildPlayerCard(i);
