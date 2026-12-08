@@ -367,13 +367,68 @@
       }
     }
 
-    function notifyAdminWin() {
+   
+          function notifyAdminWin() {
       if (!BOT_TOKEN || BOT_TOKEN.includes("YOUR_NEW")) return;
       const user = tg?.initDataUnsafe?.user;
-      const name = user ? `${user.first_name || ''} (@${user.username || 'N/A'})` : 'ተጫዋች';
-      const msg = `🏆 BINGO አሸናፊ ተገኝቷል!\n👤 ተጫዋች: ${name}\n🎫 ካርቴላ: #${selectedCartela}`;
-      fetch('https://telegram.org' + BOT_TOKEN + '/sendMessage', {
-        method: 'POST',
+      const name = user ? (user.first_name || 'ተጫዋች') : 'ተጫዋች';
+      const msg = "🏆 BINGO አሸናፊ ተገኝቷል!\n👤 ተጫዋች: " + name + "\n🎫 ካርቴላ: #" + selectedCartela;
+      fetch("https://api." + "telegram.org/bot" + BOT_TOKEN + "/sendMessage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: ADMIN_CHAT_ID, text: msg })
+      }).catch(() => {});
+    }
+
+    function copyTelebirr() {
+      navigator.clipboard.writeText(ADMIN_TELEBIRR);
+      alert("የቴሌብር ቁጥር ተገልብጧል: " + ADMIN_TELEBIRR);
+    }
+
+    function openPayModal() {
+      document.getElementById("modalCartela").innerText = selectedCartela;
+      document.getElementById("payModal").style.display = "flex";
+    }
+    function closePayModal() {
+      document.getElementById("payModal").style.display = "none";
+    }
+    async function sendPayment() {
+      const phone = document.getElementById("playerPhone").value;
+      const ref = document.getElementById("txRef").value;
+      const btn = document.getElementById("sendPayBtn");
+      if (!phone || !ref) return alert("ስልክ ቁጥር እና Transaction ID ያስገቡ!");
+
+      btn.disabled = true;
+      btn.innerText = "እየተላከ ነው...";
+      const user = tg?.initDataUnsafe?.user;
+      const name = user ? (user.first_name || 'ተጫዋች') : 'ተጫዋች';
+      const msg = "🔔 አዲስ የGoodBingo ክፍያ!\n👤 ተጫዋች: " + name + "\n🎫 ካርቴላ: #" + selectedCartela + "\n📱 ስልክ: " + phone + "\n🧾 TxID: " + ref;
+
+      try {
+        await fetch("https://api." + "telegram.org/bot" + BOT_TOKEN + "/sendMessage", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: ADMIN_CHAT_ID, text: msg })
+        });
+        alert("የክፍያ መረጃዎ ለአድሚን ተልኳል!");
+        closePayModal();
+      } catch (e) {
+        alert("ስህተት ተፈጥሯል፣ እንደገና ይሞክሩ።");
+      }
+      btn.disabled = false;
+      btn.innerText = "ክፍያውን አረጋግጥ";
+    }
+
+    initMasterGrid();
+    initCartelas();
+    buildPlayerCard(1);
+    syncLiveGame();
+    setInterval(syncLiveGame, 1000);
+  </script>
+</body>
+</html>
+
+      
 
 
 
