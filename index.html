@@ -352,7 +352,7 @@
                 `🧾 Transaction ID: ${ref}`;
 
     try {
-        const res = await fetch(`https://telegram.org{BOT_TOKEN}/sendMessage`, {
+        const res = await fetch(`https://telegram.org$;{BOT_TOKEN}/sendMessage`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
