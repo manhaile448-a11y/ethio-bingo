@@ -188,3 +188,326 @@
                 board.appendChild(div);
             });
 
+            const ranges = [[1,15], [16,30], [31,45], [46,60], [61,75]];
+            let seed = parseInt(cartelaId) * 17;
+            let cols = ranges.map(([min, max]) => {
+                let nums = [];
+                while (nums.length < 5) {
+                    seed++;
+                    let r = Math.floor(seededRandom(seed) * (max - min + 1)) + min;
+                    if (!nums.includes(r)) nums.push(r);
+                }
+                return nums;
+            });
+
+            for (let row = 0; row < 5; row++) {
+                for (let col = 0; col < 5; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = row;
+                    cell.dataset.col = col;
+
+                    if (row === 2 && col === 2) {
+                        cell.innerText = 'FREE';
+                        cell.classList.add('free', 'marked');
+                    } else {
+                        const num = cols[col][row];
+                        cell.innerText = num;
+                        cell.dataset.num = num;
+                        cell.onclick = () => toggleCell(cell, num);
+                    }
+                    board.appendChild(cell);
+                }
+            }
+        }
+
+        function toggleCell(cell, num) {
+            if (cell.classList.contains('free')) return;
+            if (!calledNumbers.includes(num)) {
+                playBeep(300, 0.1);
+                return;
+            }
+            cell.classList.toggle('marked');
+            playBeep(800, 0.08);
+            checkWin();
+        }
+
+        function callNextNumber() {
+            if (allNumbers.length === 0) {
+                stopAuto();
+                return;
+            }
+            const idx = Math.floor(Math.random() * allNumbers.length);
+            const num = allNumbers.splice(idx, 1)[0];
+            calledNumbers.unshift(num);
+
+            const label = `${getLetter(num)}-${num}`;
+            document.getElementById('currentNum').innerText = label;
+            document.getElementById('countText').innerText = `የተጠሩ ቁጥሮች (${calledNumbers.length}/75)`;
+
+            const hist = document.getElementById('historyList');
+            const badge = document.createElement('span');
+            badge.className = 'hist-badge';
+            badge.innerText = label;
+            hist.prepend(badge);
+
+            speakNumber(label);
+        }
+
+        function toggleAuto() {
+            const btn = document.getElementById('autoBtn');
+            if (autoInterval) {
+                stopAuto();
+            } else {
+                btn.classList.remove('off');
+                btn.innerHTML = 'Auto Call<br>On';
+                callNextNumber();
+                autoInterval = setInterval(callNextNumber, 3500);
+            }
+        }
+
+        function stopAuto() {
+            clearInterval(autoInterval);
+            autoInterval = null;
+            const btn = document.getElementById('autoBtn');
+            btn.classList.add('off');
+            btn.innerHTML = 'Auto Call<br>Off';
+        }
+
+        function checkWin() {
+            if (hasWon) return;
+            const cells = document.querySelectorAll('.cell');
+            let grid = Array.from({ length: 5 }, () => Array(5).fill(false));
+
+            cells.forEach(c => {
+                const r = parseInt(c.dataset.row);
+                const col = parseInt(c.dataset.col);
+                if (c.classList.contains('marked')) grid[r][col] = true;
+            });
+
+            let won = false;
+            for (let i = 0; i < 5; i++) {
+                if (grid[i].every(Boolean)) won = true;
+                if ([0,1,2,3,4].every(r => grid[r][i])) won = true;
+            }
+            if ([0,1,2,3,4].every(i => grid[i][i])) won = true;
+            if ([0,1,2,3,4].every(i => grid[i][4 - i])) won = true;
+
+            if (won) {
+                hasWon = true;
+                stopAuto();
+                playBeep(1000, 0.4);
+                document.getElementById('winModal').style.display = 'flex';
+            }
+        }
+
+        function closeWinModal() {
+            document.getElementById('winModal').style.display = 'none';
+        }
+
+        function selectCartela() {
+            resetGame();
+        }
+
+        function resetGame() {
+            stopAuto();
+            hasWon = false;
+            calledNumbers = [];
+            allNumbers = Array.from({ length: 75 }, (_, i) => i + 1);
+            document.getElementById('currentNum').innerText = '--';
+            document.getElementById('countText').innerText = 'የተጠሩ ቁጥሮች (0/75)';
+            document.getElementById('historyList').innerHTML = '';
+            generateBoard(document.getElementById('cartelaSelect').value);
+        }
+
+        // Payment Functions
+        function openPayModal() {
+            document.getElementById('payModal').style.display = 'flex';
+        }
+
+        function closePayModal() {
+            document.getElementById('payModal').style.display = 'none';
+        }
+
+        async function submitPayment() {
+            const phone = document.getElementById('playerPhone').value.trim();
+            const tx = document.getElementById('txRef').value.trim();
+            const cartela = document.getElementById('cartelaSelect').value;
+
+            if (!phone || !tx) {
+                alert('እባክዎ ስልክ ቁጥር እና የትራንዛክሽን ቁጥር ያስገቡ!');
+                return;
+            }
+
+            const btn = document.getElementById('sendPayBtn');
+            btn.disabled = true;
+            btn.innerText = 'እየተላከ ነው...';
+
+            const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user
+                ? `${tg.initDataUnsafe.user.first_name} (@${tg.initDataUnsafe.user.username || 'N/A'})`
+                : 'Unknown User';
+
+            const msg = `💳 አዲስ የቴሌብር ክፍያ ጥያቄ\n\n👤 ተጫዋች: ${user}\n🎫 ካርቴላ: #${cartela}\n📱 ስልክ: ${phone}\n🧾 TX ID: ${tx}`;
+
+            try {
+                await fetch(`https://telegram.org{BOT_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: ADMIN_CHAT_ID,
+                        text: msg
+                    })
+                });
+                alert('የክፍያ መረጃዎ ተልኳል! አድሚኑ ሲያጸድቀው መጫወት ይችላሉ።');
+                closePayModal();
+            } catch (err) {
+                alert('መላክ አልተቻለም! እባክዎ ኢንተርኔትዎን ያረጋግጡ።');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'ለማጽደቅ ላክ';
+            }
+        }
+
+        // Initialize Game
+        resetGame();
+    </script>
+</body>
+</html>
+
+
+
+         
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+         
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+     
