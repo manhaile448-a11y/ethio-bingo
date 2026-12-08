@@ -349,30 +349,40 @@
             const msg = `💳 አዲስ የቴሌብር ክፍያ ጥያቄ\n\n👤 ተጫዋች: ${user}\n🎫 ካርቴላ: #${cartela}\n📱 ስልክ: ${phone}\n🧾 TX ID: ${tx}`;
 
             try {
-                await fetch(`https://telegram.org{BOT_TOKEN}/sendMessage`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-        chat_id: ADMIN_CHAT_ID,
-        text: msg
-    })
-});
+    await fetch(`https://telegram.org{BOT_TOKEN}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            chat_id: ADMIN_CHAT_ID,
+            text: msg
+        })
+    });
+
+    alert('የክፍያ መረጃዎ ተልኳል! አድሚኑ ሲያጸድቀው ይገባል');
+    closePayModal();
+} catch (err) {
+    alert('መላክ አልተቻለም! እባክዎ ኢንተርኔትዎን ያረጋግጡ');
+} finally {
+    btn.disabled = false;
+    btn.innerText = 'ለማጽደቅ ላክ';
+}
+
+               
+    
+  
+   
+        
+        
+    
+
 
                     
                     
                    
-                        
-               
-                    })
-                });
-                alert('የክፍያ መረጃዎ ተልኳል! አድሚኑ ሲያጸድቀው መጫወት ይችላሉ።');
-                closePayModal();
-            } catch (err) {
-                alert('መላክ አልተቻለም! እባክዎ ኢንተርኔትዎን ያረጋግጡ።');
-            } finally {
-                btn.disabled = false;
-                btn.innerText = 'ለማጽደቅ ላክ';
-            }
+                    
+                   
+ 
+            
         }
 
         // Initialize Game
