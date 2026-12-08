@@ -328,62 +328,52 @@
             document.getElementById('payModal').style.display = 'none';
         }
 
-        async function submitPayment() {
-            const phone = document.getElementById('playerPhone').value.trim();
-            const tx = document.getElementById('txRef').value.trim();
-            const cartela = document.getElementById('cartelaSelect').value;
+         async function sendPayment() {
+    const phone = document.getElementById('playerPhone').value.trim();
+    const ref = document.getElementById('txRef').value.trim();
+    const cartela = document.getElementById('cartelaSelect').value;
+    const btn = document.getElementById('sendPayBtn');
 
-            if (!phone || !tx) {
-                alert('እባክዎ ስልክ ቁጥር እና የትራንዛክሽን ቁጥር ያስገቡ!');
-                return;
-            }
+    if (!phone || !ref) {
+        alert('እባክዎ ስልክ ቁጥር እና የትራንዛክሽን ቁጥር (Transaction ID) ያስገቡ!');
+        return;
+    }
 
-            const btn = document.getElementById('sendPayBtn');
-            btn.disabled = true;
-            btn.innerText = 'እየተላከ ነው...';
+    btn.disabled = true;
+    btn.innerText = 'እየተላከ ነው...';
 
-            const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user
-                ? `${tg.initDataUnsafe.user.first_name} (@${tg.initDataUnsafe.user.username || 'N/A'})`
-                : 'Unknown User';
+    const user = tg?.initDataUnsafe?.user;
+    const userName = user ? `${user.first_name || ''} (@${user.username || 'NoUsername'})` : 'Unknown Player';
 
-            const msg = `💳 አዲስ የቴሌብር ክፍያ ጥያቄ\n\n👤 ተጫዋች: ${user}\n🎫 ካርቴላ: #${cartela}\n📱 ስልክ: ${phone}\n🧾 TX ID: ${tx}`;
+    const msg = `🔔 አዲስ የቴሌብር ክፍያ ጥያቄ!\n\n` +
+                `👤 ተጫዋች: ${userName}\n` +
+                `🎫 ካርቴላ: #${cartela}\n` +
+                `📱 ስልክ ቁጥር: ${phone}\n` +
+                `🧾 Transaction ID: ${ref}`;
 
-            try {
-    await fetch(`https://telegram.org{BOT_TOKEN}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            chat_id: ADMIN_CHAT_ID,
-            text: msg
-        })
-    });
+    try {
+        const res = await fetch(`https://telegram.org{BOT_TOKEN}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                chat_id: ADMIN_CHAT_ID,
+                text: msg
+            })
+        });
 
-    alert('የክፍያ መረጃዎ ተልኳል! አድሚኑ ሲያጸድቀው ይገባል');
-    closePayModal();
-} catch (err) {
-    alert('መላክ አልተቻለም! እባክዎ ኢንተርኔትዎን ያረጋግጡ');
-} finally {
-    btn.disabled = false;
-    btn.innerText = 'ለማጽደቅ ላክ';
-}
-
-               
-    
-  
-   
-        
-        
-    
-
-
-                    
-                    
-                   
-                    
-                   
- 
-            
+        if (res.ok) {
+            alert('✅ የክፍያ መረጃዎ በተሳካ ሁኔታ ተልኳል! አድሚኑ ሲያጸድቀው ይገባል።');
+            closePayModal();
+        } else {
+            alert('❌ መላክ አልተቻለም! እባክዎ ቦቱን /start ማለትዎን ያረጋግጡ።');
         }
+    } catch (err) {
+        alert('❌ የኔትወርክ ችግር አጋጥሟል! እባክዎ ኢንተርኔትዎን ያረጋግጡ።');
+    } finally {
+        btn.disabled = false;
+        btn.innerText = 'ለማጽደቅ ላክ';
+    }
+}
 
         // Initialize Game
         resetGame();
