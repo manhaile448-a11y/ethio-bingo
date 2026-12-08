@@ -23,32 +23,56 @@
     .big-ball { width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #ef4444, #991b1b); border: 3px solid #fca5a5; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; box-shadow: 0 0 12px rgba(239, 68, 68, 0.6); }
 
     /* Main Split Screen */
-    .main-area { display: flex; flex: 1; overflow: hidden; }
-    
-    /* Left 1-75 Master Board */
-    .left-panel { width: 38%; background: #1f2937; padding: 6px; display: flex; flex-direction: column; border-right: 1px solid #374151; }
-    .bingo-headers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin-bottom: 4px; }
-    .b-col-head { text-align: center; font-weight: 900; font-size: 12px; padding: 3px 0; border-radius: 3px; color: #fff; }
+   
+        /* Left 1-75 Master Board */
+    .left-panel { width: 30%; background: #1f2937; padding: 4px; display: flex; flex-direction: column; border-right: 1px solid #374151; }
+    .bingo-headers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; margin-bottom: 3px; }
+    .b-col-head { text-align: center; font-weight: 900; font-size: 11px; padding: 2px 0; border-radius: 3px; color: #fff; }
     .h-b { background: #2563eb; } .h-i { background: #dc2626; } .h-n { background: #d97706; } .h-g { background: #059669; } .h-o { background: #7c3aed; }
     
-    .master-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; flex: 1; }
-    .m-cell { background: #f3f4f6; color: #111827; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; border-radius: 2px; }
+    .master-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; flex: 1; }
+    .m-cell { background: #f3f4f6; color: #111827; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; border-radius: 2px; }
     .m-cell.called { background: #f59e0b; color: #111827; }
     .m-cell.last-called { background: #10b981; color: #fff; animation: pulse 1s infinite; }
 
     /* Right Play / Buy Area */
-    .right-panel { width: 62%; background: #e5e7eb; color: #111827; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto; }
+    .right-panel { width: 70%; background: #e5e7eb; color: #111827; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto; }
     
     /* Buying Phase View */
     .buy-section { display: flex; flex-direction: column; height: 100%; }
-    .phase-banner { background: #1f2937; color: #f59e0b; padding: 6px; border-radius: 6px; text-align: center; font-size: 12px; font-weight: bold; margin-bottom: 6px; }
-    .cartela-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; overflow-y: auto; flex: 1; padding: 2px; }
-    .c-btn { background: #fff; border: 1px solid #9ca3af; color: #111827; padding: 8px 0; border-radius: 4px; font-weight: bold; font-size: 12px; cursor: pointer; }
+    .phase-banner { background: #1f2937; color: #f59e0b; padding: 7px; border-radius: 6px; text-align: center; font-size: 12px; font-weight: bold; margin-bottom: 6px; }
+    .cartela-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; overflow-y: auto; flex: 1; padding: 2px; }
+    .c-btn { background: #fff; border: 1px solid #9ca3af; color: #111827; padding: 9px 0; border-radius: 5px; font-weight: 800; font-size: 13px; cursor: pointer; width: 100%; }
     .c-btn.selected { background: #10b981; color: #fff; border-color: #059669; }
 
     /* Playing Phase View (Player 5x5 Card) */
     .play-section { display: none; flex-direction: column; align-items: center; justify-content: center; height: 100%; }
-    .card-title { font-size: 13px; font-weight: 800; margin-bottom: 6px; color: #1f2937; }
+    .card-title { font-size: 14px; font-weight: 800; margin-bottom: 6px; color: #1f2937; }
+    .player-board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; width: 100%; max-width: 245px; background: #1f2937; padding: 6px; border-radius: 8px; }
+    .p-head { text-align: center; font-weight: 900; font-size: 13px; color: #f59e0b; padding: 3px 0; }
+    .p-cell { background: #fff; color: #111827; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; border-radius: 4px; cursor: pointer; }
+
+    
+    
+    
+   
+    
+    
+    
+
+
+  
+    
+    
+    
+
+   
+ 
+    
+    
+
+   
+  
     
         .player-board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; width: 100%; max-width: 195px; background: #1f2937; padding: 5px; border-radius: 8px; }
     .p-head { text-align: center; font-weight: 900; font-size: 12px; color: #f59e0b; padding: 2px 0; }
