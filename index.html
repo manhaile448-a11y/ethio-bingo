@@ -350,8 +350,12 @@
             const msg = `💳 አዲስ የቴሌብር ክፍያ ጥያቄ\n\n👤 ተጫዋች: ${user}\n🎫 ካርቴላ: #${cartela}\n📱 ስልክ: ${phone}\n🧾 TX ID: ${tx}`;
 
             try {
-                await fetch(`https://telegram.org{BOT_TOKEN}/sendMessage`, {
-                    method: 'POST',
+              await fetch(`https://telegram.org{BOT_TOKEN}/sendMessage`, {
+  `, {
+       `, {
+      method: 'POST',  
+
+                                      
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         chat_id: ADMIN_CHAT_ID,
