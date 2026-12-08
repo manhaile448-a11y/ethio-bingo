@@ -305,11 +305,13 @@
     }
 
     function syncLiveGame() {      const ethTime = new Date(Date.now() + 3 * 3600 * 1000);
-      const dayCount = Math.floor(ethTime.getTime() / (24 * 3600 * 1000));
-      const ethHour = ethTime.getUTCHours();
-      const ethMin = ethTime.getUTCMinutes();
-      const isSpecial50 = (dayCount % 3 === 0) && (ethHour === 16) && (ethMin < 15);
+    
+            const isSpecial50 = (dayCount % 3 === 0) && (ethHour === 16) && (ethMin < 15);
+      window.isCurrentSpecial50 = isSpecial50;
       const currentBet = isSpecial50 ? 50 : 10;
+      
+      
+      
       document.getElementById('betVal').innerText = currentBet + ' ETB';
       document.getElementById('derashVal').innerText = (isSpecial50 ? 12000 : 2400) + ' ETB';
       const nowSec = Math.floor(Date.now() / 1000);
