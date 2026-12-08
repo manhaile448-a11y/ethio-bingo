@@ -119,31 +119,46 @@
     </div>
   </div>
 
+  
   <!-- Telebirr Payment Modal -->
   <div class="modal" id="payModal">
     <div class="modal-box">
-      <h3 style="color:#10b981; margin-bottom:8px;">የቴሌብር ክፍያ ማረጋገጫ</h3>
-      <p style="font-size:12px; color:#d1d5db;">የመረጡት ካርቴላ: <b id="modalCartela">1</b></p>
-      <input type="tel" id="playerPhone" placeholder="ስልክ ቁጥር (09...)">
-      <input type="text" id="txRef" placeholder="Transaction ID (የክፍያ ቁጥር)">
-      <button class="btn btn-pay" id="sendPayBtn" onclick="sendPayment()">ክፍያ ላክ</button>
+      <h3 style="color:#10b981; margin-bottom:6px;">💳 የቴሌብር ክፍያ ማረጋገጫ</h3>
+      <p style="font-size:12px; color:#d1d5db; margin-bottom:8px;">የመረጡት ካርቴላ: <b style="color:#f59e0b;">#<span id="modalCartela">1</span></b></p>
+      
+      <!-- የመክፈያ ቁጥር ማሳያ ሳጥን -->
+      <div style="background:#111827; padding:10px; border-radius:6px; border:1px dashed #10b981; margin-bottom:10px;">
+        <div style="font-size:11px; color:#9ca3af;">በዚህ የቴሌብር ቁጥር ይላኩ፦</div>
+        <div style="display:flex; justify-content:center; align-items:center; gap:8px; margin-top:4px;">
+          <b id="adminPhoneDisplay" style="font-size:16px; color:#10b981; letter-spacing:1px;">0911000000</b>
+          <button onclick="copyTelebirr()" style="background:#374151; color:#fff; border:none; padding:4px 8px; border-radius:4px; font-size:11px; cursor:pointer;">📋 Copy</button>
+        </div>
+      </div>
+
+      <input type="tel" id="playerPhone" placeholder="የእርስዎ ስልክ ቁጥር (09...)">
+      <input type="text" id="txRef" placeholder="Transaction ID (የክፍያ መለያ ቁጥር)">
+      <button class="btn btn-pay" id="sendPayBtn" onclick="sendPayment()">ክፍያውን አረጋግጥ</button>
       <button class="btn" style="background:#4b5563; color:#fff; margin-top:6px;" onclick="closePayModal()">ዝጋ</button>
     </div>
   </div>
 
   <!-- Win Modal -->
   <div class="modal" id="winModal">
-    <div class="modal-box">
-      <h2 style="color:#f59e0b;">🏆 እንኳን ደስ አለዎት!</h2>
-      <p style="margin:10px 0;">በካርቴላ #<span id="winCartelaNum">1</span> አሸንፈዋል!</p>
+    <div class="modal-box" style="border: 2px solid #f59e0b;">
+      <h1 style="color:#f59e0b; font-size:28px; margin-bottom:6px;">🎉 BINGO!</h1>
+      <h3 style="color:#10b981; margin-bottom:8px;">እንኳን ደስ አለዎት አሸንፈዋል!</h3>
+      <p style="font-size:14px; margin-bottom:12px;">በካርቴላ <b style="color:#f59e0b;">#<span id="winCartelaNum">1</span></b> ጨዋታውን ዘግተዋል።</p>
       <button class="btn btn-pay" onclick="document.getElementById('winModal').style.display='none'">እሺ</button>
     </div>
   </div>
 
   <script>
-    // 1. የእርስዎን አዲስ የቴሌግራም መረጃ እዚህ ያስገቡ
+    // 1. የእርስዎን መረጃ እዚህ ያስገቡ
     const BOT_TOKEN = "YOUR_NEW_BOT_TOKEN_HERE";
     const ADMIN_CHAT_ID = "8367755342";
+    const ADMIN_TELEBIRR = "0911000000"; // የእርስዎን የቴሌብር ቁጥር እዚህ ይጻፉ
+
+    document.getElementById('adminPhoneDisplay').innerText = ADMIN_TELEBIRR;
 
     const tg = window.Telegram ? window.Telegram.WebApp : null;
     if (tg) tg.expand();
@@ -152,8 +167,8 @@
     let calledSet = new Set();
     let lastRoundId = -1;
     let currentSequence = [];
+    let hasWonThisRound = false;
 
-    // Deterministic Random Generator (All 300 players get the exact same numbers at the same time)
     function seededRandom(seed) {
       let x = Math.sin(seed++) * 10000;
       return x - Math.floor(x);
@@ -167,7 +182,22 @@
       return 'O';
     }
 
-    // Build Left 1-75 Master Grid (Column-major order like GoodBingo)
+    function playWinSound() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [523, 659, 784, 1046].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.frequency.value = freq;
+          gain.gain.value = 0.1;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.12);
+          osc.stop(ctx.currentTime + i * 0.12 + 0.25);
+        });
+      } catch (e) {}
+    }
+
     function initMasterGrid() {
       const grid = document.getElementById('masterGrid');
       grid.innerHTML = '';
@@ -183,7 +213,6 @@
       }
     }
 
-    // Build 1-300 Cartela Selector
     function initCartelas() {
       const grid = document.getElementById('cartelaGrid');
       grid.innerHTML = '';
@@ -193,9 +222,6 @@
         btn.innerText = i;
         btn.onclick = () => {
           selectedCartela = i;
-
-
-
           document.getElementById('selNumText').innerText = i;
           document.querySelectorAll('.c-btn').forEach(b => b.classList.remove('selected'));
           btn.classList.add('selected');
@@ -240,7 +266,10 @@
             cell.innerText = val;
             cell.dataset.num = val;
             cell.onclick = () => {
-              if (calledSet.has(val)) cell.classList.toggle('marked');
+              if (calledSet.has(val)) {
+                cell.classList.toggle('marked');
+                checkWin(true); // ቁጥር ሲነካ በራሱ BINGO መሆኑን ያረጋግጣል
+              }
             };
           }
           board.appendChild(cell);
@@ -267,6 +296,7 @@
 
       if (roundId !== lastRoundId) {
         lastRoundId = roundId;
+        hasWonThisRound = false;
         currentSequence = getRoundSequence(roundId);
         calledSet.clear();
         document.querySelectorAll('.m-cell').forEach(c => c.className = 'm-cell');
@@ -312,7 +342,9 @@
       }
     }
 
-    function checkWin() {
+    // Auto & Manual Win Check
+    function checkWin(isAuto = false) {
+      if (hasWonThisRound && isAuto) return;
       const cells = Array.from(document.querySelectorAll('#playerBoard .p-cell'));
       let grid = [];
       for (let r = 0; r < 5; r++) {
@@ -325,55 +357,23 @@
       if ([0,1,2,3,4].every(i => grid[i][i]) || [0,1,2,3,4].every(i => grid[i][4-i])) won = true;
 
       if (won) {
+        hasWonThisRound = true;
+        playWinSound();
         document.getElementById('winCartelaNum').innerText = selectedCartela;
         document.getElementById('winModal').style.display = 'flex';
-      } else {
+        notifyAdminWin();
+      } else if (!isAuto) {
         alert('ገና አልዘጉም! የተጠሩትን ቁጥሮች ካርቴላዎ ላይ በትክክል ይንኩ።');
       }
     }
 
-    function openPayModal() {
-      document.getElementById('modalCartela').innerText = selectedCartela;
-      document.getElementById('payModal').style.display = 'flex';
-    }
-    function closePayModal() {
-      document.getElementById('payModal').style.display = 'none';
-    }
-    async function sendPayment() {
-      const phone = document.getElementById('playerPhone').value;
-      const ref = document.getElementById('txRef').value;
-      const btn = document.getElementById('sendPayBtn');
-      if (!phone || !ref) return alert('ስልክ ቁጥር እና Transaction ID ያስገቡ!');
-
-      btn.disabled = true;
-      btn.innerText = 'እየተላከ ነው...';
+    function notifyAdminWin() {
+      if (!BOT_TOKEN || BOT_TOKEN.includes("YOUR_NEW")) return;
       const user = tg?.initDataUnsafe?.user;
       const name = user ? `${user.first_name || ''} (@${user.username || 'N/A'})` : 'ተጫዋች';
-      const msg = `🔔 አዲስ የGoodBingo ክፍያ!\n👤 ተጫዋች: ${name}\n🎫 ካርቴላ: #${selectedCartela}\n📱 ስልክ: ${phone}\n🧾 TxID: ${ref}`;
-
-      try {
-        await fetch('https://telegram.org' + BOT_TOKEN + '/sendMessage', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chat_id: ADMIN_CHAT_ID, text: msg })
-        });
-        alert('የክፍያ መረጃዎ ለአድሚን ተልኳል!');
-        closePayModal();
-      } catch (e) {
-        alert('ስህተት ተፈጥሯል፣ እንደገና ይሞክሩ።');
-      }
-      btn.disabled = false;
-      btn.innerText = 'ክፍያ ላክ';
-    }
-
-    initMasterGrid();
-    initCartelas();
-    buildPlayerCard(1);
-    syncLiveGame();
-    setInterval(syncLiveGame, 1000);
-  </script>
-</body>
-</html>
+      const msg = `🏆 BINGO አሸናፊ ተገኝቷል!\n👤 ተጫዋች: ${name}\n🎫 ካርቴላ: #${selectedCartela}`;
+      fetch('https://telegram.org' + BOT_TOKEN + '/sendMessage', {
+        method: 'POST',
 
 
 
