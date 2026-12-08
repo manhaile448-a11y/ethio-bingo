@@ -417,12 +417,19 @@
         if ([0,1,2,3,4].every(i => grid[i][i]) || [0,1,2,3,4].every(i => grid[i][4-i])) won = true;
       }
 
-      if (won) {
+            if (won) {
         hasWonThisRound = true;
+        window.winPauseUntil = Date.now() + 8000;
         playWinSound();
-        document.getElementById('winCartelaNum').innerText = selectedCartela + (window.isCurrentSpecial50 ? ' (ሙሉ ዝግ - 50 ብር)' : ' (1 መስመር - 10 ብር)');
+        document.getElementById('winCartelaNum').innerHTML = selectedCartela + (window.isCurrentSpecial50 ? ' (ሙሉ ዝግ - 50 ብር)' : ' (1 መስመር - 10 ብር)') + '<br><small style="color:#9ca3af;">ቀጣይ ካርቴላ መምረጫ በ <b id="winCountdown" style="color:#10b981;">8</b> ሰከንድ ይከፈታል...</small>';
         document.getElementById('winModal').style.display = 'flex';
         notifyAdminWin();
+
+        
+       
+        
+        
+       
       } else if (!isAuto) {
         alert(window.isCurrentSpecial50 ? 'ገና አልዘጉም! ባለ 50 ብር ጨዋታ ሙሉ ካርቴላው (25ቱም ሳጥን) መዘጋት አለበት።' : 'ገና አልዘጉም! ቢያንስ 1 መስመር መዘጋት አለበት።');
       }
