@@ -126,13 +126,29 @@
         let hasWon = false;
 
         // Populate Cartela 1-100
-        const selectEl = document.getElementById('cartelaSelect');
-        for (let i = 1; i <= 100; i++) {
-            let opt = document.createElement('option');
-            opt.value = i;
-            opt.innerText = 'ካርቴላ #' + i;
-            selectEl.appendChild(opt);
-        }
+        let currentCartela = 1;
+const gridEl = document.getElementById('cartelaGrid');
+for (let i = 1; i <= 100; i++) {
+    let btn = document.createElement('button');
+    btn.innerText = i;
+    btn.style.cssText = 'padding:6px 0; border:none; border-radius:4px; background:#0f172a; color:white; font-weight:bold; font-size:12px;';
+    if (i === 1) btn.style.background = '#f59e0b';
+    btn.onclick = () => {
+        currentCartela = i;
+        document.getElementById('selectedCartelaNum').innerText = i;
+        Array.from(gridEl.children).forEach(b => b.style.background = '#0f172a');
+        btn.style.background = '#f59e0b';
+        resetGame();
+    };
+    gridEl.appendChild(btn);
+}
+
+
+         
+            
+            
+           
+        
 
         function toggleSound() {
             soundOn = !soundOn;
