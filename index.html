@@ -159,7 +159,15 @@
       </div>
 
             <!-- Buttons -->
-      <div class="action-btns">
+      <div class="action-btns">            <div style="display: flex; gap: 10px; margin-top: 8px;">
+                <button class="btn" onclick="openModal('depositModal')" style="background: #10b981; flex: 1; padding: 12px;">
+                    📥 ዲፖዚት (Deposit)
+                </button>
+                <button class="btn" onclick="openModal('withdrawModal')" style="background: #f59e0b; flex: 1; padding: 12px;">
+                    📤 ዊዝድሮ (Withdraw)
+                </button>
+            </div>
+
         <button class="btn btn-bingo" id="bingoBtn" onclick="checkWin()">🎉 BINGO! (አሸንፌያለሁ)</button>
         <button class="btn btn-pay" onclick="openPayModal(10)">💳 በቴሌብር ክፍያ አረጋግጥ (10 ብር - #<span id="selNumText">1</span>)</button>
         <button class="btn" style="background:#d97706; color:#fff; font-size:12px;" onclick="openPayModal(50)">🔥 ለባለ 50 ብር ልዩ ጨዋታ (12,000 ደራሽ) ካርቴላ አሁን ይያዙ (#<span id="selNum50">1</span>)</button>
