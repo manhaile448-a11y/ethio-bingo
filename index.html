@@ -597,7 +597,16 @@ body {
      
       
   
-       
+       function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+const currentUser = tg?.initDataUnsafe?.user;
+if (document.getElementById('userProfileInfo')) {
+  document.getElementById('userProfileInfo').innerHTML = currentUser 
+    ? `ስም: <b>${currentUser.first_name}</b><br>Telegram ID: <b>${currentUser.id}</b>` 
+    : `ተጫዋች (Guest)`;
+}
     
         
 
