@@ -261,7 +261,35 @@ body {
             <input type="number" id="depAmount" placeholder="የብር መጠን (ለምሳሌ 50)" style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:none; color:white;">
             <button class="btn" onclick="sendRequest('WITHDRAW')" style="background:#f59e0b; width:100%; margin-bottom:8px;">ጥያቄ ላክ</button>
             <button class="btn" onclick="closeModal('withdrawModal')" style="background:#ef4444; width:100%;">ዝጋ</button>
-        </div><!-- Bottom Navigation Bar -->
+        </div><!-- Bottom<!-- Bottom Navigation Bar -->
+<div class="bottom-nav">
+  <button class="nav-item active" onclick="scrollToTop()">
+    <span class="nav-icon">🎮</span>
+    <span>ጨዋታ</span>
+  </button>
+  <button class="nav-item" onclick="openModal('depositModal')">
+    <span class="nav-icon">📥</span>
+    <span>ዲፖዚት</span>
+  </button>
+  <button class="nav-item" onclick="openModal('withdrawModal')">
+    <span class="nav-icon">📤</span>
+    <span>ዊዝድሮ</span>
+  </button>
+  <button class="nav-item" onclick="openModal('profileModal')">
+    <span class="nav-icon">👤</span>
+    <span>ፕሮፋይል</span>
+  </button>
+</div>
+
+<!-- Profile Modal -->
+<div class="modal" id="profileModal">
+  <div class="modal-box">
+    <h3 style="color:#10b981; margin-bottom:10px;">👤 የእርስዎ መረጃ</h3>
+    <p id="userProfileInfo" style="font-size:14px; color:#d1d5db; margin-bottom:15px;">መረጃ በመጫን ላይ...</p>
+    <button class="btn" onclick="closeModal('profileModal')" style="background:#ef4444; width:100%;">ዝጋ</button>
+  </div>
+</div>
+ Navigation Bar -->
 <div class="bottom-nav">
   <button class="nav-item active" onclick="scrollToTop()">
     <span class="nav-icon">🎮</span>
