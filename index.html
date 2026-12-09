@@ -569,7 +569,46 @@
       btn.innerText = "ክፍያውን አረጋግጥ";
     }
 
-    
+      function openModal(id) {
+    document.getElementById(id).style.display = 'flex';
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).style.display = 'none';
+  }
+
+  async function sendRequest(type) {
+    const user = tg?.initDataUnsafe?.user;
+    const name = user ? (user.first_name || "ተጫዋች") : "ተጫዋች";
+    const uid = user ? user.id : "0000";
+    let message = "";
+
+    if (type === 'DEPOSIT') {
+      const amount = document.getElementById('depAmount').value;
+      const txId = document.getElementById('txId').value;
+      if (!amount || !txId) return alert("እባክዎ ሁሉንም መረጃ ያስገቡ!");
+      message = `💰 አዲስ የዲፖዚት ጥያቄ!\n👤 ተጫዋች: ${name} (ID: ${uid})\n💵 መጠን: ${amount} ብር\n🧾 TxID: ${txId}`;
+    } else {
+      const amount = document.getElementById('withAmount').value;
+      const phone = document.getElementById('telebirrPhone').value;
+      if (!amount || !phone) return alert("እባክዎ መጠን እና ስልክ ቁጥር ያስገቡ!");
+      message = `💸 አዲስ የዊዝድሮ ጥያቄ!\n👤 ተጫዋች: ${name} (ID: ${uid})\n💵 መጠን: ${amount} ብር\n📱 ቴሌብር ቁጥር: ${phone}`;
+    }
+
+    try {
+      await fetch("https://api." + "telegram.org/bot" + BOT_TOKEN + "/sendMessage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: ADMIN_ID, text: message })
+      });
+      alert("ጥያቄዎ በተሳካ ሁኔታ ተልኳል! በጥቂት ደቂቃዎች ውስጥ ይስተናገዳሉ።");
+      closeModal('depositModal');
+      closeModal('withdrawModal');
+    } catch (e) {
+      alert("ስህተት ተፈጥሯል፣ እባክዎ እንደገና ይሞክሩ።");
+    }
+  }
+
    
   
     
