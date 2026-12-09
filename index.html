@@ -207,6 +207,28 @@
       <button class="btn btn-pay" onclick="document.getElementById('winModal').style.display='none'">እሺ</button>
     </div>
   </div>
+    <!-- Deposit Modal -->
+    <div class="modal" id="depositModal">
+        <div class="modal-box">
+            <h3 style="color:#10b981; margin-bottom:10px;">በቴሌብር ገንዘብ ያስገቡ</h3>
+            <p style="font-size:12px; color:#d1d5db; margin-bottom:10px;">ወደዚህ ቁጥር ይላኩ: <b>0911XXXXXX</b> (ስም: አበበ)</p>
+            <input type="number" id="depAmount" placeholder="የብር መጠን (ለምሳሌ 50)" style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:none; color:black;">
+            <input type="text" id="txId" placeholder="የቴሌብር Transaction ID" style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:none; color:black;">
+            <button class="btn btn-pay" onclick="sendRequest('DEPOSIT')" style="width:100%; margin-bottom:8px;">አረጋግጥ</button>
+            <button class="btn" onclick="closeModal('depositModal')" style="background:#ef4444; width:100%;">ዝጋ</button>
+        </div>
+    </div>
+
+    <!-- Withdraw Modal -->
+    <div class="modal" id="withdrawModal">
+        <div class="modal-box">
+            <h3 style="color:#f59e0b; margin-bottom:10px;">ገንዘብ ያውጡ (Withdraw)</h3>
+            <input type="number" id="withAmount" placeholder="የሚያወጡት ብር መጠን" style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:none; color:black;">
+            <input type="tel" id="telebirrPhone" placeholder="የቴሌብር ስልክ ቁጥር (09...)" style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:none; color:black;">
+            <button class="btn" onclick="sendRequest('WITHDRAW')" style="background:#f59e0b; width:100%; margin-bottom:8px;">ጥያቄ ላክ</button>
+            <button class="btn" onclick="closeModal('withdrawModal')" style="background:#ef4444; width:100%;">ዝጋ</button>
+        </div>
+    </div>
 
   <script>
     // 1. የእርስዎን መረጃ እዚህ ያስገቡ
